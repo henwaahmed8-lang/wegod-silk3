@@ -1,9 +1,44 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X, Plus, Minus, Trash2, ShoppingBag, Truck } from "lucide-react";
 import { useCart, FREE_SHIPPING_THRESHOLD } from "../../context/CartContext";
 import { useLanguage } from "../../context/LanguageContext";
 import { formatPrice } from "../../utils/formatPrice";
+
+function CartItemImage({ item, alt }) {
+  const initialSrc =
+    item.image || item.img || item.thumbnail || item.images?.[0] || "/logo.png";
+  const [imgSrc, setImgSrc] = useState(initialSrc);
+  const [fallbackStep, setFallbackStep] = useState(0);
+
+  const handleError = () => {
+    const cleanBase = initialSrc
+      .replace(/\.(jpg\.jpeg|jpeg|jpg|png|webp)$/i, "")
+      .replace(/%20/g, " ");
+
+    const candidates = [
+      encodeURI(`${cleanBase}.jpg.jpeg`),
+      encodeURI(`${cleanBase}.jpg`),
+      encodeURI(`${cleanBase}.jpeg`),
+      encodeURI(`${cleanBase}.png`),
+      "/logo.png",
+    ];
+
+    if (fallbackStep < candidates.length) {
+      setImgSrc(candidates[fallbackStep]);
+      setFallbackStep((prev) => prev + 1);
+    }
+  };
+
+  return (
+    <img
+      src={imgSrc}
+      alt={alt}
+      onError={handleError}
+      className="w-16 h-20 object-cover rounded-xl"
+    />
+  );
+}
 
 export default function CartDrawer() {
   const {
@@ -98,10 +133,9 @@ export default function CartDrawer() {
                 key={item.id}
                 className="flex gap-3.5 p-3 rounded-2xl bg-white/60 dark:bg-[#1A2113] border border-[#D0B98E]/30"
               >
-                <img
-                  src={item.image}
+                <CartItemImage
+                  item={item}
                   alt={isAr ? item.nameAr : item.nameEn}
-                  className="w-16 h-20 object-cover rounded-xl"
                 />
                 <div className="flex-1 flex flex-col justify-between">
                   <div className="flex items-start justify-between gap-2">

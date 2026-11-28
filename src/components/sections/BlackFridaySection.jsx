@@ -6,6 +6,7 @@ import { useCart } from "../../context/CartContext";
 const BLACK_FRIDAY_OFFERS = [
   {
     id: "bf-glow-duo",
+    src: "https://i.pinimg.com/736x/d2/92/cc/d292cc36349bfd170c7d209094ca9a1e.jpg",
     titleAr: "باقة نضارة البشرة بالحرير",
     titleEn: "Silk Skin Radiance Duo",
     subtitleAr: "صابون الحرير (200 ج.م) + الليفة الحريرية (250 ج.م)",
@@ -14,10 +15,10 @@ const BLACK_FRIDAY_OFFERS = [
     price: 375,
     badgeAr: "وفر 75 ج.م",
     badgeEn: "SAVE 75 EGP",
-    baseName: "black friday1",
   },
   {
     id: "bf-hair-ritual",
+    src: "https://i.pinimg.com/736x/83/d4/16/83d4167b7964e6b63530ba975531dccc.jpg",
     titleAr: "روتين الشعر الحريري المتكامل",
     titleEn: "Complete Silk Hair Ritual",
     subtitleAr: "ماسك الشعر (280 ج.م) + سيروم الحرير (250 ج.م)",
@@ -26,10 +27,10 @@ const BLACK_FRIDAY_OFFERS = [
     price: 440,
     badgeAr: "الأكثر طلبًا",
     badgeEn: "MOST WANTED",
-    baseName: "black friday2",
   },
   {
     id: "bf-cocoon-care",
+    src: "https://i.pinimg.com/736x/fc/c3/42/fcc3420d9ca0349b86898fa2accdd827.jpg",
     titleAr: "باقة العناية اليومية بالشرانق",
     titleEn: "Daily Cocoon Care Bundle",
     subtitleAr: "سيروم الحرير (250 ج.م) + الشرانق (80 ج.م) + صابون (200 ج.م)",
@@ -38,26 +39,40 @@ const BLACK_FRIDAY_OFFERS = [
     price: 430,
     badgeAr: "خصم بلاك فرايداي",
     badgeEn: "BLACK FRIDAY DEAL",
-    baseName: "black friday3",
   },
 ];
 
-const CANDIDATE_EXTS = [".jpg.jpeg", ".jpg", ".jpeg", ".png"];
+function resolveOfferUrl(offer) {
+  const raw = offer.imageUrl?.trim() || offer.src?.trim();
+  if (!raw) return "/logo.png";
+  return /^https?:\/\//i.test(raw) ? raw : encodeURI(raw);
+}
 
-function OfferImage({ baseName, alt }) {
-  const [extIndex, setExtIndex] = useState(0);
-  const src = encodeURI(`/${baseName}${CANDIDATE_EXTS[extIndex]}`);
+function OfferImage({ offer, alt, onResolvedSrc }) {
+  const initialSrc = resolveOfferUrl(offer);
+  const [src, setSrc] = useState(initialSrc);
+
+  const handleLoad = () => {
+    if (onResolvedSrc) {
+      onResolvedSrc(src);
+    }
+  };
 
   const handleError = () => {
-    setExtIndex((prev) =>
-      prev + 1 < CANDIDATE_EXTS.length ? prev + 1 : prev
-    );
+    if (src !== "/logo.png") {
+      setSrc("/logo.png");
+      if (onResolvedSrc) {
+        onResolvedSrc("/logo.png");
+      }
+    }
   };
 
   return (
     <img
       src={src}
       alt={alt}
+      referrerPolicy="no-referrer"
+      onLoad={handleLoad}
       onError={handleError}
       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
     />
@@ -67,8 +82,17 @@ function OfferImage({ baseName, alt }) {
 export default function BlackFridaySection() {
   const { isAr } = useLanguage();
   const { addToCart } = useCart();
+  const [resolvedImages, setResolvedImages] = useState({});
+
+  const handleResolvedSrc = (offerId, validSrc) => {
+    setResolvedImages((prev) =>
+      prev[offerId] === validSrc ? prev : { ...prev, [offerId]: validSrc }
+    );
+  };
 
   const handleAddOffer = (offer, e) => {
+    const cartImage = resolvedImages[offer.id] || resolveOfferUrl(offer);
+
     addToCart(
       {
         id: offer.id,
@@ -76,7 +100,9 @@ export default function BlackFridaySection() {
         nameAr: offer.titleAr,
         nameEn: offer.titleEn,
         price: offer.price,
-        image: encodeURI(`/${offer.baseName}.jpg.jpeg`),
+        image: cartImage,
+        img: cartImage,
+        thumbnail: cartImage,
         quantity: 1,
       },
       e
@@ -131,8 +157,11 @@ export default function BlackFridaySection() {
               <div>
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#ECE6DC] dark:bg-[#191F12]">
                   <OfferImage
-                    baseName={offer.baseName}
+                    offer={offer}
                     alt={isAr ? offer.titleAr : offer.titleEn}
+                    onResolvedSrc={(validSrc) =>
+                      handleResolvedSrc(offer.id, validSrc)
+                    }
                   />
                   <span className="absolute top-3 start-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#D3954E] text-[#FFFDF9] shadow">
                     <Tag className="w-3 h-3" />
