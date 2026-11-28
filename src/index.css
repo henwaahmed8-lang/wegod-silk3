@@ -1,0 +1,150 @@
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@100..900&family=Quicksand:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --wegod-olive: #404B2C;
+  --wegod-sage: #737F51;
+  --wegod-sand: #D0B98E;
+  --wegod-silk: #EDDEC2;
+  --wegod-amber: #D3954E;
+
+  --bg-primary: #F8F3E9;
+  --bg-secondary: #EFE6D5;
+  --bg-elevated: rgba(255, 252, 245, 0.78);
+  --text-primary: #2D351E;
+  --text-secondary: #586342;
+  --text-muted: #7C8467;
+  --border-silk: rgba(64, 75, 44, 0.16);
+  --accent-primary: #404B2C;
+  --accent-gold: #D3954E;
+  --glow-silk: rgba(211, 149, 78, 0.22);
+}
+
+.dark,
+.theme-dark {
+  --bg-primary: #11150C;
+  --bg-secondary: #191F12;
+  --bg-elevated: rgba(28, 34, 20, 0.82);
+  --text-primary: #F3EAD8;
+  --text-secondary: #D0B98E;
+  --text-muted: #9BA581;
+  --border-silk: rgba(237, 222, 194, 0.16);
+  --accent-primary: #EDDEC2;
+  --accent-gold: #D3954E;
+  --glow-silk: rgba(211, 149, 78, 0.3);
+}
+
+html {
+  font-size: 15px;
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100vw;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Quicksand', 'Alexandria', sans-serif;
+  overflow-x: clip;
+  max-width: 100vw;
+  transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1), color 0.5s ease;
+}
+
+html[lang="en"] body,
+html[lang="en"] .font-editorial,
+html[lang="en"] .font-serif,
+html[lang="en"] .font-sans {
+  font-family: 'Quicksand', sans-serif !important;
+}
+
+html[lang="ar"] body {
+  font-family: 'Alexandria', 'Quicksand', sans-serif;
+}
+
+main {
+  padding-top: 112px;
+}
+
+@media (min-width: 640px) {
+  main {
+    padding-top: 128px;
+  }
+}
+
+.font-editorial {
+  font-family: 'Quicksand', 'Alexandria', sans-serif;
+}
+
+.font-arabic {
+  font-family: 'Alexandria', sans-serif;
+}
+
+.silk-glass {
+  background: var(--bg-elevated);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-silk);
+}
+
+.cocoon-mask {
+  border-radius: 52% 48% 58% 42% / 44% 56% 44% 56%;
+  transition: border-radius 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cocoon-mask:hover {
+  border-radius: 42% 58% 46% 54% / 55% 45% 55% 45%;
+}
+
+.cocoon-arch {
+  border-radius: 180px 180px 32px 32px;
+}
+
+@keyframes silkDrift {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(1.2deg); }
+}
+
+.animate-silk-drift {
+  animation: silkDrift 8s ease-in-out infinite;
+}
+
+@keyframes threadFlow {
+  0% { stroke-dashoffset: 1200; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.animate-thread-flow {
+  stroke-dasharray: 1200;
+  animation: threadFlow 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cartSpringBounce {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.26) rotate(-8deg); }
+  55% { transform: scale(0.92) rotate(5deg); }
+  80% { transform: scale(1.08) rotate(-2deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.animate-cart-bounce {
+  animation: cartSpringBounce 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cartRingPulse {
+  0% { transform: scale(0.75); opacity: 0.9; }
+  100% { transform: scale(2.15); opacity: 0; }
+}
+
+.animate-cart-ring {
+  animation: cartRingPulse 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.writing-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}

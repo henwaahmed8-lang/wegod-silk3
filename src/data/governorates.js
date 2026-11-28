@@ -1,0 +1,28 @@
+export const GOVERNORATES = [
+  "Cairo - القاهرة",
+  "Giza - الجيزة",
+  "Alexandria - الإسكندرية",
+  "Qalyubia - القليوبية",
+  "Dakahlia - الدقهلية",
+  "Sharqia - الشرقية",
+  "Gharbia - الغربية",
+  "Monufia - المنوفية",
+  "Beheira - البحيرة",
+  "Kafr El Sheikh - كفر الشيخ",
+  "Damietta - دمياط",
+  "Port Said - بورسعيد",
+  "Ismailia - الإسماعيلية",
+  "Suez - السويس",
+  "Faiyum - الفيوم",
+  "Beni Suef - بني سويف",
+  "Minya - المنيا",
+  "Asyut - أسيوط",
+  "Sohag - سوهاج",
+  "Qena - قنا",
+  "Luxor - الأقصر",
+  "Aswan - أسوان",
+  "Red Sea - البحر الأحمر",
+  "Matrouh - مطروح",
+];
+
+export default GOVERNORATES;
