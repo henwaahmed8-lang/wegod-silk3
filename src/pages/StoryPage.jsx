@@ -70,43 +70,14 @@ function AnimatedChapter({ ch, idx, isAr }) {
 export default function StoryPage() {
   const { isAr } = useLanguage();
   const [heroVisible, setHeroVisible] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setHeroVisible(true));
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  useEffect(() => {
-    const onScroll = () => {
-      const scrollTop = window.scrollY;
-      const totalScrollable =
-        document.documentElement.scrollHeight - window.innerHeight;
-      if (totalScrollable > 0) {
-        setScrollProgress(
-          Math.min(100, Math.max(0, (scrollTop / totalScrollable) * 100))
-        );
-      }
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
     <section className="relative max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-12 sm:space-y-14">
-      {/* شريط تقدم قراءة القصة */}
-      <div
-        aria-hidden="true"
-        className="fixed top-0 left-0 right-0 h-1 z-50 pointer-events-none bg-transparent"
-      >
-        <div
-          style={{ width: `${scrollProgress}%` }}
-          className="h-full bg-gradient-to-r from-[#404B2C] via-[#D3954E] to-[#C98E4B] transition-all duration-150"
-        />
-      </div>
-
       {/* مقدمة القصة */}
       <div
         className={`text-center max-w-2xl mx-auto space-y-2.5 transition-all duration-800 ease-out ${
