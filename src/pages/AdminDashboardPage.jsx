@@ -712,7 +712,7 @@ export default function AdminDashboardPage() {
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.45, delay: index * 0.08 }}
-                  className="group rounded-3xl p-5 bg-[#F8F3E9] dark:bg-[#141A0E] border border-[#D0B98E]/45 dark:border-[#D3954E]/25 hover:border-[#D3954E] hover:-translate-y-1 transition-all duration-300 space-y-3"
+                  className="group rounded-3xl p-5 bg-[#F8F3E9] dark:bg-[#141A0E] border border-[#D0B98E]/45 dark:border-[#D3954E]/25 hover:border-[#D3954E] h-[100px] hover:-translate-y-1 transition-all duration-300 space-y-3"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-[#7C8467] dark:text-[#9BA581]">
