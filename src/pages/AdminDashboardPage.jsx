@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   LayoutDashboard,
   Package,
@@ -255,11 +256,9 @@ export default function AdminDashboardPage() {
   const [form, setForm] = useState(EMPTY_PRODUCT_FORM);
   const [editingId, setEditingId] = useState(null);
   const [orders, setOrders] = useState(() => loadAllOrders(authOrders));
-  const [cardsVisible, setCardsVisible] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState("");
 
-  // Customer Feedback state
-  const [feedbackList, setFeedbackList] = useState(() => {
+  const [feedbackList] = useState(() => {
     try {
       const raw = localStorage.getItem(FEEDBACK_STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : null;
@@ -271,7 +270,6 @@ export default function AdminDashboardPage() {
     }
   });
 
-  // Cart Recovery state (merges live browser cart if abandoned + stored carts)
   const [abandonedCarts, setAbandonedCarts] = useState(() => {
     try {
       const raw = localStorage.getItem(ABANDONED_CARTS_KEY);
@@ -305,7 +303,6 @@ export default function AdminDashboardPage() {
     }
   });
 
-  // Campaign Scheduler state
   const [campaigns, setCampaigns] = useState(() => {
     try {
       const raw = localStorage.getItem(CAMPAIGNS_STORAGE_KEY);
@@ -326,11 +323,6 @@ export default function AdminDashboardPage() {
     startDate: new Date().toISOString().slice(0, 10),
     endDate: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
   });
-
-  useEffect(() => {
-    const timer = requestAnimationFrame(() => setCardsVisible(true));
-    return () => cancelAnimationFrame(timer);
-  }, []);
 
   useEffect(() => {
     try {
@@ -516,7 +508,10 @@ export default function AdminDashboardPage() {
       titleAr: campaignForm.titleAr.trim(),
       titleEn: campaignForm.titleEn.trim() || campaignForm.titleAr.trim(),
       code: campaignForm.code.trim().toUpperCase(),
-      discountPercent: Math.max(1, Math.min(90, Number(campaignForm.discountPercent) || 10)),
+      discountPercent: Math.max(
+        1,
+        Math.min(90, Number(campaignForm.discountPercent) || 10)
+      ),
       startDate: campaignForm.startDate,
       endDate: campaignForm.endDate,
     };
@@ -534,7 +529,6 @@ export default function AdminDashboardPage() {
     setCampaigns((prev) => prev.filter((c) => c.id !== id));
   };
 
-  // 1. Sales KPIs & Sales Prediction Calculations
   const salesStats = useMemo(() => {
     const totalRevenue = orders.reduce(
       (sum, o) => sum + (Number(o.total) || 0),
@@ -545,16 +539,35 @@ export default function AdminDashboardPage() {
     const avgOrderValue =
       totalOrdersCount > 0 ? Math.round(totalRevenue / totalOrdersCount) : 0;
 
-    // Historical baseline + live orders projection (+24% expected silk campaign lift)
     const baselineRevenue = Math.max(totalRevenue, 1200);
     const projectedNextMonth = Math.round(baselineRevenue * 1.24);
     const projectedQuarter = Math.round(projectedNextMonth * 3.15);
 
     const monthlyTrend = [
-      { labelAr: "سبتمبر", labelEn: "Sep", value: Math.round(baselineRevenue * 0.72), forecast: false },
-      { labelAr: "أكتوبر", labelEn: "Oct", value: Math.round(baselineRevenue * 0.88), forecast: false },
-      { labelAr: "نوفمبر (الحالي)", labelEn: "Nov (Current)", value: baselineRevenue, forecast: false },
-      { labelAr: "ديسمبر (متوقع)", labelEn: "Dec (Forecast)", value: projectedNextMonth, forecast: true },
+      {
+        labelAr: "سبتمبر",
+        labelEn: "Sep",
+        value: Math.round(baselineRevenue * 0.72),
+        forecast: false,
+      },
+      {
+        labelAr: "أكتوبر",
+        labelEn: "Oct",
+        value: Math.round(baselineRevenue * 0.88),
+        forecast: false,
+      },
+      {
+        labelAr: "نوفمبر (الحالي)",
+        labelEn: "Nov (Current)",
+        value: baselineRevenue,
+        forecast: false,
+      },
+      {
+        labelAr: "ديسمبر (متوقع)",
+        labelEn: "Dec (Forecast)",
+        value: projectedNextMonth,
+        forecast: true,
+      },
     ];
 
     return {
@@ -568,7 +581,6 @@ export default function AdminDashboardPage() {
     };
   }, [orders]);
 
-  // 2. Product Performance Calculations (Best vs Least Sold)
   const productPerformance = useMemo(() => {
     const countsById = new Map();
     const countsByName = new Map();
@@ -592,8 +604,8 @@ export default function AdminDashboardPage() {
         countsByName.get(p.nameAr) ||
         countsByName.get(p.nameEn) ||
         0;
-      // Add deterministic baseline units so chart stays informative even with few test orders
-      const unitsSold = realUnits > 0 ? realUnits : Math.max(1, products.length - idx);
+      const unitsSold =
+        realUnits > 0 ? realUnits : Math.max(1, products.length - idx);
       const revenue = unitsSold * (Number(p.price) || 0);
       return {
         ...p,
@@ -607,7 +619,6 @@ export default function AdminDashboardPage() {
     return { ranked, maxUnits };
   }, [products, orders]);
 
-  // 3. Customer Feedback Summary
   const feedbackSummary = useMemo(() => {
     const total = feedbackList.length || 1;
     const avgRating = (
@@ -657,13 +668,48 @@ export default function AdminDashboardPage() {
   ];
 
   const navTabs = [
-    { id: "products", icon: Package, ar: `المنتجات (${products.length})`, en: `Products (${products.length})` },
-    { id: "orders", icon: ShoppingBag, ar: `الطلبات (${orders.length})`, en: `Orders (${orders.length})` },
-    { id: "prediction", icon: Sparkles, ar: "توقعات المبيعات", en: "Sales Prediction" },
-    { id: "performance", icon: BarChart3, ar: "أداء المنتجات", en: "Product Performance" },
-    { id: "feedback", icon: MessageSquareWarning, ar: "تحليل التقييمات", en: "Feedback Analysis" },
-    { id: "recovery", icon: ShoppingCart, ar: "استرداد السلات", en: "Cart Recovery" },
-    { id: "campaigns", icon: CalendarClock, ar: "جدولة العروض", en: "Campaign Scheduler" },
+    {
+      id: "products",
+      icon: Package,
+      ar: `المنتجات (${products.length})`,
+      en: `Products (${products.length})`,
+    },
+    {
+      id: "orders",
+      icon: ShoppingBag,
+      ar: `الطلبات (${orders.length})`,
+      en: `Orders (${orders.length})`,
+    },
+    {
+      id: "prediction",
+      icon: Sparkles,
+      ar: "توقعات المبيعات",
+      en: "Sales Prediction",
+    },
+    {
+      id: "performance",
+      icon: BarChart3,
+      ar: "أداء المنتجات",
+      en: "Product Performance",
+    },
+    {
+      id: "feedback",
+      icon: MessageSquareWarning,
+      ar: "تحليل التقييمات",
+      en: "Feedback Analysis",
+    },
+    {
+      id: "recovery",
+      icon: ShoppingCart,
+      ar: "استرداد السلات",
+      en: "Cart Recovery",
+    },
+    {
+      id: "campaigns",
+      icon: CalendarClock,
+      ar: "جدولة العروض",
+      en: "Campaign Scheduler",
+    },
   ];
 
   const getCampaignStatus = (cmp) => {
@@ -689,7 +735,12 @@ export default function AdminDashboardPage() {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
       {/* Top Bar */}
-      <div className="space-y-4">
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45 }}
+        className="space-y-4"
+      >
         <div className="space-y-1.5">
           <Link
             to="/"
@@ -702,7 +753,9 @@ export default function AdminDashboardPage() {
           <div className="flex items-center gap-2.5 pt-1">
             <LayoutDashboard className="w-6 h-6 text-[#D3954E]" />
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-editorial font-light leading-[1.3] text-[#2D351E] dark:text-[#F3EAD8]">
-              {isAr ? "لوحة تحكم وجود الذكية (Admin)" : "WEGOD Smart Admin Dashboard"}
+              {isAr
+                ? "لوحة تحكم وجود الذكية (Admin)"
+                : "WEGOD Smart Admin Dashboard"}
             </h1>
           </div>
         </div>
@@ -729,19 +782,17 @@ export default function AdminDashboardPage() {
             );
           })}
         </div>
-      </div>
+      </motion.div>
 
       {/* Animated Sales KPIs Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {kpiCards.map((card, index) => (
-          <div
+          <motion.div
             key={card.key}
-            style={{ transitionDelay: `${index * 90}ms` }}
-            className={`group rounded-2xl p-5 bg-[#F8F3E9] dark:bg-[#141A0E] border border-[#D0B98E]/45 dark:border-[#D3954E]/25 hover:border-[#D3954E] dark:hover:border-[#D3954E]/60 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#404B2C]/10 dark:hover:shadow-black/30 transition-all duration-500 space-y-1 ${
-              cardsVisible
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-4"
-            }`}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: index * 0.08 }}
+            className="group rounded-2xl p-5 bg-[#F8F3E9] dark:bg-[#141A0E] border border-[#D0B98E]/45 dark:border-[#D3954E]/25 hover:border-[#D3954E] dark:hover:border-[#D3954E]/60 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#404B2C]/10 dark:hover:shadow-black/30 transition-all duration-300 space-y-1"
           >
             <p className="text-xs text-[#7C8467] dark:text-[#9BA581]">
               {card.label}
@@ -758,13 +809,19 @@ export default function AdminDashboardPage() {
                 <TrendingUp className="w-4 h-4 text-[#D3954E] transition-transform duration-300 group-hover:scale-110 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               )}
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
 
       {/* 1. PRODUCTS CRUD */}
       {activeSection === "products" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <motion.div
+          key="products"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+        >
           <form
             onSubmit={handleSaveProduct}
             className="lg:col-span-5 rounded-3xl p-6 bg-[#F8F3E9] dark:bg-[#141A0E] border border-[#D0B98E]/50 dark:border-[#D3954E]/25 space-y-4"
@@ -816,7 +873,9 @@ export default function AdminDashboardPage() {
               name="nameEn"
               value={form.nameEn}
               onChange={handleFormChange}
-              placeholder={isAr ? "اسم المنتج بالإنجليزية" : "Product Name (English)"}
+              placeholder={
+                isAr ? "اسم المنتج بالإنجليزية" : "Product Name (English)"
+              }
               className="w-full px-4 py-2.5 rounded-xl text-sm bg-white/80 dark:bg-[#191F12] border border-[#D0B98E]/60 outline-none focus:border-[#D3954E]"
             />
 
@@ -948,12 +1007,18 @@ export default function AdminDashboardPage() {
               ))}
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* 2. ORDERS MANAGEMENT */}
       {activeSection === "orders" && (
-        <div className="rounded-3xl p-6 bg-[#F8F3E9] dark:bg-[#141A0E] border border-[#D0B98E]/50 dark:border-[#D3954E]/25 space-y-4">
+        <motion.div
+          key="orders"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="rounded-3xl p-6 bg-[#F8F3E9] dark:bg-[#141A0E] border border-[#D0B98E]/50 dark:border-[#D3954E]/25 space-y-4"
+        >
           <h2 className="text-lg font-editorial font-medium text-[#2D351E] dark:text-[#F3EAD8]">
             {isAr ? "متابعة وتحديث حالات الطلبات" : "Manage & Track Orders"}
           </h2>
@@ -1002,12 +1067,18 @@ export default function AdminDashboardPage() {
               ))}
             </div>
           )}
-        </div>
+        </motion.div>
       )}
 
       {/* 3. SALES PREDICTION */}
       {activeSection === "prediction" && (
-        <div className="rounded-3xl p-6 sm:p-8 bg-[#F8F3E9] dark:bg-[#141A0E] border border-[#D0B98E]/50 dark:border-[#D3954E]/25 space-y-6">
+        <motion.div
+          key="prediction"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="rounded-3xl p-6 sm:p-8 bg-[#F8F3E9] dark:bg-[#141A0E] border border-[#D0B98E]/50 dark:border-[#D3954E]/25 space-y-6"
+        >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-editorial font-medium text-[#2D351E] dark:text-[#F3EAD8]">
@@ -1050,7 +1121,6 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          {/* Bar Chart Comparison */}
           <div className="grid grid-cols-4 gap-4 items-end h-48 pt-6 px-4 rounded-2xl bg-[#FFFDF9] dark:bg-[#191F12] border border-[#D0B98E]/40">
             {salesStats.monthlyTrend.map((m) => {
               const heightPct = Math.max(
@@ -1065,9 +1135,11 @@ export default function AdminDashboardPage() {
                   <span className="text-[11px] font-bold text-[#2D351E] dark:text-[#F3EAD8]">
                     {formatPrice(m.value, isAr ? "ar" : "en")}
                   </span>
-                  <div
-                    style={{ height: `${heightPct}%` }}
-                    className={`w-full max-w-[56px] rounded-t-xl transition-all duration-700 ${
+                  <motion.div
+                    initial={{ height: 0 }}
+                    animate={{ height: `${heightPct}%` }}
+                    transition={{ duration: 0.65 }}
+                    className={`w-full max-w-[56px] rounded-t-xl ${
                       m.forecast
                         ? "bg-[#D3954E]"
                         : "bg-[#404B2C] dark:bg-[#737F51]"
@@ -1080,12 +1152,18 @@ export default function AdminDashboardPage() {
               );
             })}
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* 4. PRODUCT PERFORMANCE */}
       {activeSection === "performance" && (
-        <div className="rounded-3xl p-6 sm:p-8 bg-[#F8F3E9] dark:bg-[#141A0E] border border-[#D0B98E]/50 dark:border-[#D3954E]/25 space-y-6">
+        <motion.div
+          key="performance"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="rounded-3xl p-6 sm:p-8 bg-[#F8F3E9] dark:bg-[#141A0E] border border-[#D0B98E]/50 dark:border-[#D3954E]/25 space-y-6"
+        >
           <div>
             <h2 className="text-xl font-editorial font-medium text-[#2D351E] dark:text-[#F3EAD8]">
               {isAr
@@ -1143,21 +1221,29 @@ export default function AdminDashboardPage() {
                   </div>
 
                   <div className="h-2 rounded-full bg-[#D0B98E]/25 overflow-hidden">
-                    <div
-                      style={{ width: `${pct}%` }}
-                      className="h-full rounded-full bg-[#404B2C] dark:bg-[#D3954E] transition-all duration-700"
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${pct}%` }}
+                      transition={{ duration: 0.65 }}
+                      className="h-full rounded-full bg-[#404B2C] dark:bg-[#D3954E]"
                     />
                   </div>
                 </div>
               );
             })}
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* 5. CUSTOMER FEEDBACK ANALYSIS */}
       {activeSection === "feedback" && (
-        <div className="rounded-3xl p-6 sm:p-8 bg-[#F8F3E9] dark:bg-[#141A0E] border border-[#D0B98E]/50 dark:border-[#D3954E]/25 space-y-6">
+        <motion.div
+          key="feedback"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="rounded-3xl p-6 sm:p-8 bg-[#F8F3E9] dark:bg-[#141A0E] border border-[#D0B98E]/50 dark:border-[#D3954E]/25 space-y-6"
+        >
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 className="text-xl font-editorial font-medium text-[#2D351E] dark:text-[#F3EAD8]">
@@ -1218,12 +1304,18 @@ export default function AdminDashboardPage() {
               </div>
             ))}
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* 6. CART RECOVERY */}
       {activeSection === "recovery" && (
-        <div className="rounded-3xl p-6 sm:p-8 bg-[#F8F3E9] dark:bg-[#141A0E] border border-[#D0B98E]/50 dark:border-[#D3954E]/25 space-y-6">
+        <motion.div
+          key="recovery"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="rounded-3xl p-6 sm:p-8 bg-[#F8F3E9] dark:bg-[#141A0E] border border-[#D0B98E]/50 dark:border-[#D3954E]/25 space-y-6"
+        >
           <div>
             <h2 className="text-xl font-editorial font-medium text-[#2D351E] dark:text-[#F3EAD8]">
               {isAr
@@ -1285,12 +1377,18 @@ export default function AdminDashboardPage() {
               </div>
             ))}
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* 7. CAMPAIGN SCHEDULER */}
       {activeSection === "campaigns" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <motion.div
+          key="campaigns"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+        >
           <form
             onSubmit={handleCreateCampaign}
             className="lg:col-span-5 rounded-3xl p-6 bg-[#F8F3E9] dark:bg-[#141A0E] border border-[#D0B98E]/50 dark:border-[#D3954E]/25 space-y-4"
@@ -1306,7 +1404,9 @@ export default function AdminDashboardPage() {
               onChange={(e) =>
                 setCampaignForm((p) => ({ ...p, titleAr: e.target.value }))
               }
-              placeholder={isAr ? "عنوان الحملة بالعربية" : "Campaign Title (Arabic)"}
+              placeholder={
+                isAr ? "عنوان الحملة بالعربية" : "Campaign Title (Arabic)"
+              }
               className="w-full px-4 py-2.5 rounded-xl text-sm bg-white/80 dark:bg-[#191F12] border border-[#D0B98E]/60 outline-none focus:border-[#D3954E]"
             />
 
@@ -1409,7 +1509,8 @@ export default function AdminDashboardPage() {
                         <span className="font-bold text-[#C98E4B] dark:text-[#D3954E]">
                           {cmp.code}
                         </span>{" "}
-                        ({cmp.discountPercent}%) · {cmp.startDate} → {cmp.endDate}
+                        ({cmp.discountPercent}%) · {cmp.startDate} →{" "}
+                        {cmp.endDate}
                       </p>
                     </div>
 
@@ -1426,7 +1527,7 @@ export default function AdminDashboardPage() {
               })}
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
     </section>
   );
