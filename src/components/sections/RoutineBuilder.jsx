@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Sun, Moon, Sparkles, ShoppingBag, ArrowUpRight } from "lucide-react";
+import { Sun, Moon, ShoppingBag, ArrowUpRight } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
 import { useCart } from "../../context/CartContext";
 import { PRODUCTS } from "../../data/products";
@@ -181,7 +181,6 @@ export default function RoutineBuilder() {
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12 space-y-3">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#404B2C]/10 dark:bg-[#D3954E]/15 text-[#404B2C] dark:text-[#D3954E] text-xs font-semibold">
-          <Sparkles className="w-3.5 h-3.5" />
           <span>
             {isAr ? "منشئ الروتين الحريري" : "SKINCARE & HAIR ROUTINE BUILDER"}
           </span>

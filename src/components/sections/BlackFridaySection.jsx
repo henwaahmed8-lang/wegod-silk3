@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Sparkles, ShoppingBag, Tag } from "lucide-react";
+import { ShoppingBag, Tag } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
 import { useCart } from "../../context/CartContext";
 
@@ -119,7 +119,6 @@ export default function BlackFridaySection() {
       <div className="relative max-w-6xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16 space-y-3">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#D3954E]/20 border border-[#D3954E]/45 text-[#EDDEC2] text-xs font-semibold tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-[#D3954E]" />
             <span>
               {isAr
                 ? "عروض بلاك فرايداي لفترة محدودة"

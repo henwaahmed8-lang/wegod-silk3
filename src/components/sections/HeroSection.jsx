@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
 
 export default function HeroSection() {
@@ -101,7 +101,6 @@ export default function HeroSection() {
                 to="/routine"
                 className="w-full sm:w-auto group inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full text-xs sm:text-sm uppercase tracking-[0.15em] font-semibold bg-[#EDDEC2]/75 dark:bg-[#191F12] border border-[#D3954E]/55 text-[#2D351E] dark:text-[#D3954E] hover:bg-[#D3954E] hover:text-[#FFFDF9] dark:hover:bg-[#D3954E] dark:hover:text-[#11150C] transition-all duration-300 shadow-sm hover:-translate-y-0.5"
               >
-                <Sparkles className="w-4 h-4 text-[#D3954E] group-hover:text-current transition-colors" />
                 <span>{isAr ? "صمّم روتينك اليومي" : "BUILD YOUR ROUTINE"}</span>
               </Link>
             </div>
