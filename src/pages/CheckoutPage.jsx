@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2, Package, Truck, Award } from "lucide-react";
 import { useCart } from "../context/CartContext";
@@ -12,6 +12,7 @@ import {
 } from "../context/AuthContext";
 import { GOVERNORATES } from "../data/governorates";
 import OrderSummary from "../components/cart/OrderSummary";
+import OrderTruckButton from "../components/checkout/OrderTruckButton";
 import { formatPrice } from "../utils/formatPrice";
 
 function saveTrackedOrder(orderObj) {
@@ -68,8 +69,7 @@ export default function CheckoutPage() {
   const finalTotal = Math.max(0, subtotal - discountAmount);
   const estimatedEarnedPoints = calculateEarnedPoints(finalTotal);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const finalizeOrder = useCallback(() => {
     if (cartItems.length === 0) return;
 
     const savedOrder = addOrder({
@@ -115,6 +115,24 @@ export default function CheckoutPage() {
     });
     setRedeemPoints(false);
     clearCart();
+  }, [
+    cartItems,
+    addOrder,
+    finalTotal,
+    discountAmount,
+    pointsUsed,
+    form.governorate,
+    form.address,
+    form.payment,
+    form.name,
+    form.phone,
+    estimatedEarnedPoints,
+    clearCart,
+  ]);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    finalizeOrder();
   };
 
   if (orderSummaryResult) {
@@ -324,13 +342,12 @@ export default function CheckoutPage() {
                     </span>
                   </div>
                 )}
-                <button
-                  type="submit"
+
+                <OrderTruckButton
+                  isAr={isAr}
                   disabled={cartItems.length === 0}
-                  className="w-full py-3.5 rounded-full text-xs uppercase tracking-[0.2em] font-bold bg-[#404B2C] text-[#EDDEC2] hover:bg-[#D3954E] hover:text-[#1B2214] dark:bg-[#D3954E] dark:text-[#1B2214] disabled:opacity-40 transition-colors"
-                >
-                  {isAr ? "تأكيد الطلب الآن" : "Confirm Order"}
-                </button>
+                  onTrigger={finalizeOrder}
+                />
               </div>
             }
           />
